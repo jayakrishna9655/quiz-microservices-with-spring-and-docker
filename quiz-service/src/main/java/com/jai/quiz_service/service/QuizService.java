@@ -1,7 +1,7 @@
 package com.jai.quiz_service.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -40,13 +40,11 @@ public class QuizService {
 
     }
 
-    @Transactional
-    public ResponseEntity<List<QuestionWrapper>> getQuizQuestions(Integer id) {
+    @Cacheable("quizzes")
+    public List<QuestionWrapper> getQuizQuestions(Integer id) {
         Quiz quiz = quizDao.findById(id).get();
         List<Integer> questionId = new ArrayList<>(quiz.getQuestionIds());
-        ResponseEntity<List<QuestionWrapper>> questions = quizinterface.getQuestionsFromId(questionId);
-        return questions;
-
+        return quizinterface.getQuestionsFromId(questionId).getBody();
     }
 
     public ResponseEntity<Integer> calculateResult(Integer id, List<Response> responses) {

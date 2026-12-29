@@ -14,6 +14,14 @@ services:
       timeout: 5s
       retries: 20
 
+  redis:
+    image: redis:8
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   service-registry:
     build: ./service-registry
     image: service-registry
@@ -44,8 +52,11 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/microQuizdb
       DB_PASSWORD: ${DB_PASSWORD}
       EUREKA_URL: http://service-registry:8761/eureka/
+      REDIS_HOST: redis
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       service-registry:
         condition: service_started
