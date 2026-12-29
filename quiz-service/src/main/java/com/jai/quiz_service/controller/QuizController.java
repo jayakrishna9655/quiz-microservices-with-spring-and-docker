@@ -32,5 +32,10 @@ public class QuizController {
         return quizService.calculateResult(id, responses);
     }
 
+    @DeleteMapping("cache")
+    public ResponseEntity<Void> clearQuizCache(){
+        quizService.clearQuizCache();
+        return ResponseEntity.noContent().build();
+    }
 
 }

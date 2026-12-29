@@ -32,6 +32,11 @@ public class QuestionController {
     public ResponseEntity<String> addQuestion(@RequestBody Question question){
         return  questionService.addQuestion(question);
     }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity<String> updateQuestion(@PathVariable Integer id, @RequestBody Question question){
+        return questionService.updateQuestion(id, question);
+    }
     
     @GetMapping("/generate")
     public ResponseEntity<List<Integer>> getQuestionsForQuiz(@RequestParam String category,@RequestParam Integer numOfQuestions){

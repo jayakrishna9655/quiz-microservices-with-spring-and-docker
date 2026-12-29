@@ -1,6 +1,7 @@
 package com.jai.quiz_service.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,6 +46,10 @@ public class QuizService {
         Quiz quiz = quizDao.findById(id).get();
         List<Integer> questionId = new ArrayList<>(quiz.getQuestionIds());
         return quizinterface.getQuestionsFromId(questionId).getBody();
+    }
+
+    @CacheEvict(cacheNames = "quizzes", allEntries = true)
+    public void clearQuizCache() {
     }
 
     public ResponseEntity<Integer> calculateResult(Integer id, List<Response> responses) {

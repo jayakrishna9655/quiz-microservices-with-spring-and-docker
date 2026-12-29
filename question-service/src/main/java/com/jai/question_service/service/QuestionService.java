@@ -3,6 +3,7 @@ package com.jai.question_service.service;
 import com.jai.question_service.model.Question;
 import com.jai.question_service.model.QuestionWrapper;
 import com.jai.question_service.model.Response;
+import com.jai.question_service.client.QuizCacheClient;
 import com.jai.question_service.dao.QuestionDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -17,6 +18,23 @@ import java.util.List;
 public class QuestionService {
     @Autowired
     QuestionDao questionDao;	
+	@Autowired
+    QuizCacheClient quizCacheClient;
+
+    public ResponseEntity<String> updateQuestion(Integer id, Question question) {
+        if (!questionDao.existsById(id)) {
+            return new ResponseEntity<>("Question not found", HttpStatus.NOT_FOUND);
+        }
+        question.setId(id);
+        questionDao.save(question);
+
+        try {
+            quizCacheClient.clearQuizCache();
+        } catch (Exception e) {
+            System.out.println("Quiz cache was not cleared, it expires in 10 minutes: " + e.getMessage());
+        }
+        return new ResponseEntity<>("updated", HttpStatus.OK);
+    }
 
     public ResponseEntity<List<Question>> getAllQuestions() {
         try {
