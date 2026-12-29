@@ -7,9 +7,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.jai.quiz_service.controller.quizInterface;
 import com.jai.quiz_service.dao.QuizDao;
+import com.jai.quiz_service.event.QuizEventPublisher;
 import com.jai.quiz_service.model.QuestionWrapper;
 import com.jai.quiz_service.model.Quiz;
 import com.jai.quiz_service.model.Response;
@@ -27,6 +29,8 @@ public class QuizService {
     @Autowired
     quizInterface quizinterface;
 
+    @Autowired
+    QuizEventPublisher quizEventPublisher;
 
     public ResponseEntity<String> createQuiz(String category, int numQ, String title) {
 
@@ -54,8 +58,13 @@ public class QuizService {
 
     public ResponseEntity<Integer> calculateResult(Integer id, List<Response> responses) {
 
-    	ResponseEntity<Integer> score = quizinterface.getScore(responses);
-    	
-        return score;
+        Quiz quiz = quizDao.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
+
+        Integer score = quizinterface.getScore(responses).getBody();
+
+        quizEventPublisher.publishQuizSubmitted(id, score, quiz.getQuestionIds().size());
+
+        return ResponseEntity.ok(score);
     }
 }
