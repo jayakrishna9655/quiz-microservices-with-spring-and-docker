@@ -47,7 +47,7 @@ public class QuizService {
 
     @Cacheable("quizzes")
     public List<QuestionWrapper> getQuizQuestions(Integer id) {
-        Quiz quiz = quizDao.findById(id).get();
+        Quiz quiz = quizDao.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz not found"));
         List<Integer> questionId = new ArrayList<>(quiz.getQuestionIds());
         return quizinterface.getQuestionsFromId(questionId).getBody();
     }
