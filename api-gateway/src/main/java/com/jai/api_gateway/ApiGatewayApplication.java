@@ -37,6 +37,8 @@ public class ApiGatewayApplication {
 				.route("question-service-upper", r -> r.path("/QUESTION-SERVICE/**")
 						.filters(f -> f.stripPrefix(1))
 						.uri("lb://QUESTION-SERVICE"))
+				.route("result-service", r -> r.path("/result/**")
+						.uri("lb://RESULT-SERVICE"))
 				.build();
 	}
 
